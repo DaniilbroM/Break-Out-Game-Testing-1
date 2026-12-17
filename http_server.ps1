@@ -1,39 +1,32 @@
-Add-Type -AssemblyName System.Net.HttpListener
-$h = New-Object System.Net.HttpListener
-$h.Prefixes.Add("http://localhost:8000/")
-$h.Start()
-Write-Host "Server listening on http://localhost:8000/"
-while ($true) {
-    $ctx = $h.GetContext()
-    $req = $ctx.Request
-    $relPath = $req.Url.AbsolutePath.TrimStart('/')
-    if ($relPath -eq '') { $relPath = 'breakout.html' }
-    $path = Join-Path "d:\Breakout Game" $relPath
-    if (Test-Path $path -PathType Container) {
-        $path = Join-Path $path 'index.html'
-    }
-    if (-not (Test-Path $path -PathType Leaf)) {
-        $ctx.Response.StatusCode = 404
-        $writer = New-Object System.IO.StreamWriter($ctx.Response.OutputStream)
-        $writer.Write("Not Found")
-        $writer.Flush()
-        $ctx.Response.Close()
-        continue
-    }
-    $bytes = [System.IO.File]::ReadAllBytes($path)
-    $contentType = "text/html"
-    switch ([System.IO.Path]::GetExtension($path).ToLower()) {
-        ".html" { $contentType = "text/html" }
-        ".htm" { $contentType = "text/html" }
-        ".css" { $contentType = "text/css" }
-        ".js" { $contentType = "application/javascript" }
-        ".png" { $contentType = "image/png" }
-        ".gif" { $contentType = "image/gif" }
-        ".jpg" { $contentType = "image/jpeg" }
-        ".jpeg" { $contentType = "image/jpeg" }
-        ".avif" { $contentType = "image/avif" }
-    }
-    $ctx.Response.ContentType = $contentType
-    $ctx.Response.OutputStream.Write($bytes, 0, $bytes.Length)
-    $ctx.Response.Close()
+$ErrorActionPreference = 'Stop'
+$root = $PSScriptRoot
+
+$phpCommand = Get-Command php -ErrorAction SilentlyContinue
+$phpPath = if ($phpCommand) { $phpCommand.Source } else { $null }
+
+if (-not $phpPath) {
+    $packagesRoot = Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Packages'
+    $phpPath = Get-ChildItem $packagesRoot -Directory -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -like 'PHP.PHP.*' } |
+        Sort-Object Name -Descending |
+        ForEach-Object { Join-Path $_.FullName 'php.exe' } |
+        Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } |
+        Select-Object -First 1
+}
+
+if (-not $phpPath -or -not (Test-Path -LiteralPath $phpPath -PathType Leaf)) {
+    throw 'PHP CLI was not found. Install PHP and make php.exe available to this script.'
+}
+
+$extensionDir = Join-Path (Split-Path -Parent $phpPath) 'ext'
+$router = Join-Path $root 'php_router.php'
+if (-not (Test-Path -LiteralPath $router -PathType Leaf)) {
+    throw "PHP router not found: $router"
+}
+
+Write-Host 'Serving the game with PHP at http://localhost:8000/'
+& $phpPath -d "extension_dir=$extensionDir" -d 'extension=pdo_sqlite' -d 'extension=sqlite3' -S 'localhost:8000' -t $root $router
+
+if ($LASTEXITCODE -ne 0) {
+    throw "PHP development server exited with code $LASTEXITCODE"
 }

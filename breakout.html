@@ -110,6 +110,61 @@
             padding: clamp(12px, 2vmin, 20px);
         }
 
+        .skill-tree-viewport {
+            position: absolute;
+            top: 38px;
+            right: 0;
+            bottom: 42px;
+            left: 0;
+            box-sizing: border-box;
+            overflow: auto;
+            scrollbar-gutter: stable both-edges;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 8px;
+        }
+
+        #skillTreeCanvas {
+            position: relative;
+            flex: 0 0 100%;
+            width: 100%;
+            height: 100%;
+            transform: scale(1);
+            transform-origin: center;
+        }
+
+        #skillTreeZoomControls {
+            position: absolute;
+            left: 50%;
+            bottom: 8px;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            z-index: 3;
+            white-space: nowrap;
+        }
+
+        #skillTreeZoomControls button {
+            min-width: 32px;
+            min-height: 28px;
+            border: 1px solid rgba(255,255,255,0.5);
+            border-radius: 6px;
+            background: rgba(15,20,30,0.9);
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        #skillTreeZoomLevel {
+            min-width: 42px;
+            color: white;
+            font: 700 12px Arial, sans-serif;
+            text-align: center;
+            text-shadow: 1px 1px 2px #000;
+        }
+
         .market-coins {
             position: absolute;
             top: 8px;
@@ -188,6 +243,26 @@
                 transform: translateY(-1px);
             }
 
+        .skill-upgrade {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            overflow: hidden;
+            background: transparent;
+        }
+
+        .skill-upgrade-icon {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        #A7 {
+            border-color: #fff;
+        }
+
         .skill-link {
             position: absolute;
             background: rgba(200,230,255,0.75);
@@ -199,9 +274,10 @@
         #heartsUI {
             position: absolute;
             top: 4px;
-            left: 8px;
+            left: 4px;
             z-index: 3006;
-            display: flex;
+            display: grid;
+            grid-template-columns: repeat(4, 16px);
             gap: 4px;
         }
 
@@ -240,6 +316,10 @@
             height: 2px;
         }
 
+        #linkA1A6, #linkA1A7 {
+            transform-origin: left center;
+        }
+
         .price-tag {
             position: absolute;
             font-style: italic;
@@ -254,6 +334,28 @@
             left: 50%;
             transform: translateX(-50%);
             top: 22%;
+        }
+
+        #A6 {
+            left: 32%;
+            top: 16%;
+        }
+
+        #p6 {
+            left: 32%;
+            transform: translateX(-50%);
+            top: 32%;
+        }
+
+        #A7 {
+            left: 68%;
+            top: 16%;
+        }
+
+        #p7 {
+            left: 68%;
+            transform: translateX(-50%);
+            top: 32%;
         }
 
         #A2 {
@@ -421,6 +523,45 @@
             padding: 16px;
             width: clamp(240px, 36vmin, 360px);
             color: #000;
+        }
+
+        #adminStatOutput {
+            max-height: 30vh;
+            margin-top: 12px;
+            overflow-y: auto;
+            white-space: pre-line;
+        }
+
+        #statsConsentBanner {
+            position: fixed;
+            left: 50%;
+            bottom: 12px;
+            transform: translateX(-50%);
+            z-index: 3010;
+            display: none;
+            width: min(460px, calc(100vw - 24px));
+            box-sizing: border-box;
+            padding: 12px;
+            border: 1px solid rgba(255,255,255,0.35);
+            border-radius: 10px;
+            background: rgba(15,20,30,0.97);
+            color: #fff;
+            font: 13px/1.4 Arial, sans-serif;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.45);
+        }
+
+        #statsConsentActions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        #statsConsentActions button {
+            padding: 6px 10px;
+            border: 0;
+            border-radius: 6px;
+            cursor: pointer;
         }
 
             #adminModal h3 {
@@ -610,24 +751,36 @@
         <div id="market">
             <div id="redX">✕</div>
             <div id="marketCoins" class="market-coins"></div>
-            <div id="linkA1A2" class="skill-link"></div>
-            <div id="linkA1A3" class="skill-link"></div>
-            <img src="lock.png" id="locked" class="upgrade-item">
-            <p id="p1" class="price-tag"></p>
-            <div id="linkA3A4" class="skill-link"></div>
-            <img id="A4" class="upgrade-item">
-            <p id="p4" class="price-tag"></p>
-            <div id="linkA1A5" class="skill-link"></div>
-            <img id="A5" class="upgrade-item">
-            <p id="p5" class="price-tag"></p>
-
-            <img id="A2" class="upgrade-item">
-            <p id="p2" class="price-tag"></p>
-
-            <img id="A3" class="upgrade-item">
-            <p id="p3" class="price-tag"></p>
-
-
+            <div id="skillTreeViewport" class="skill-tree-viewport">
+                <div id="skillTreeCanvas">
+                    <div id="linkA1A2" class="skill-link"></div>
+                    <div id="linkA1A3" class="skill-link"></div>
+                    <div id="linkA1A6" class="skill-link"></div>
+                    <div id="linkA1A7" class="skill-link"></div>
+                    <img src="lock.png" id="locked" class="upgrade-item">
+                    <p id="p1" class="price-tag"></p>
+                    <button id="A6" class="upgrade-item skill-upgrade" type="button" aria-label="Blue heavy ball upgrade"><img id="A6Icon" class="skill-upgrade-icon" src="lockFixed.png" alt="Locked"></button>
+                    <p id="p6" class="price-tag"></p>
+                    <button id="A7" class="upgrade-item skill-upgrade" type="button" aria-label="Rainbow speed ball upgrade"><img id="A7Icon" class="skill-upgrade-icon" src="lockFixed.png" alt="Locked"></button>
+                    <p id="p7" class="price-tag"></p>
+                    <div id="linkA3A4" class="skill-link"></div>
+                    <img id="A4" class="upgrade-item">
+                    <p id="p4" class="price-tag"></p>
+                    <div id="linkA1A5" class="skill-link"></div>
+                    <img id="A5" class="upgrade-item">
+                    <p id="p5" class="price-tag"></p>
+                    <img id="A2" class="upgrade-item">
+                    <p id="p2" class="price-tag"></p>
+                    <img id="A3" class="upgrade-item">
+                    <p id="p3" class="price-tag"></p>
+                </div>
+            </div>
+            <div id="skillTreeZoomControls" aria-label="Skill tree zoom controls">
+                <button id="skillTreeZoomOut" type="button" aria-label="Zoom out">−</button>
+                <span id="skillTreeZoomLevel" aria-live="polite">100%</span>
+                <button id="skillTreeZoomIn" type="button" aria-label="Zoom in">+</button>
+                <button id="skillTreeZoomReset" type="button" aria-label="Reset zoom">Reset</button>
+            </div>
         </div>
 
         <!-- Removed music producer and notice text per request -->
@@ -652,6 +805,14 @@
                 <button id="adminConfirm">OK</button>
                 <button id="adminCancel">Cancel</button>
             </div>
+            <p id="adminStatOutput" aria-live="polite"></p>
+        </div>
+    </div>
+    <div id="statsConsentBanner" role="dialog" aria-label="Anonymous game statistics">
+        <p>Share anonymous coins-earned totals for completed levels to help calculate player averages? Only level and coin totals are recorded; your host may keep standard connection logs.</p>
+        <div id="statsConsentActions">
+            <button id="statsConsentDecline" type="button">No thanks</button>
+            <button id="statsConsentAccept" type="button">Share stats</button>
         </div>
     </div>
     <button id="adminBtn" title="admin"></button>
@@ -692,6 +853,7 @@
         let coins = parseInt(localStorage.getItem("coins")) || 0;
         let level = parseInt(localStorage.getItem("level")) || 1;
         let score = parseInt(localStorage.getItem("score")) || 0;
+        let coinsEarnedThisLevel = parseInt(localStorage.getItem("coinsEarnedThisLevel")) || 0;
         let upgradesUnlockedAlerted = localStorage.getItem("upgradesUnlockedAlerted") === "true" || false;
         let unlockedAnimationPlayed = localStorage.getItem("unlockedAnimationPlayed") === "true" || false;
         let unlockedMaxUpgrade1 = localStorage.getItem("unlockedMaxUpgrade1") === "true" || false;
@@ -699,28 +861,35 @@
         let rebirthUnlockedAlerted = localStorage.getItem("rebirthUnlockedAlerted") === "true" || false;
         let timesClicked = parseInt(localStorage.getItem("marketClicks")) || 0;
 
-        // Upgrade prices and counters (only 1�3)
+        // Upgrade prices and counters
         let price1 = parseInt(localStorage.getItem("price1")) || 20;
         let price2 = parseInt(localStorage.getItem("price2")) || 30;
         let price3 = parseInt(localStorage.getItem("price3")) || 35;
         let price4 = parseInt(localStorage.getItem("price4")) || 25;
         let price5 = parseInt(localStorage.getItem("price5")) || 100;
+        let price6 = parseInt(localStorage.getItem("price6")) || 120;
+        let price7 = parseInt(localStorage.getItem("price7")) || 180;
         let startPrice1 = parseInt(localStorage.getItem("startPrice1")) || 20;
         let startPrice2 = parseInt(localStorage.getItem("startPrice2")) || 30;
         let startPrice3 = parseInt(localStorage.getItem("startPrice3")) || 35;
         let startPrice4 = parseInt(localStorage.getItem("startPrice4")) || 25;
         let startPrice5 = parseInt(localStorage.getItem("startPrice5")) || 100;
+        let startPrice6 = parseInt(localStorage.getItem("startPrice6")) || 120;
+        let startPrice7 = parseInt(localStorage.getItem("startPrice7")) || 180;
 
         let timesClicked1 = parseInt(localStorage.getItem("timesClicked1")) || 0;
         let timesClicked2 = parseInt(localStorage.getItem("timesClicked2")) || 0;
         let timesClicked3 = parseInt(localStorage.getItem("timesClicked3")) || 0;
         let timesClicked4 = parseInt(localStorage.getItem("timesClicked4")) || 0;
         let timesClicked5 = parseInt(localStorage.getItem("timesClicked5")) || 0;
+        let timesClicked6 = parseInt(localStorage.getItem("timesClicked6")) || 0;
+        let timesClicked7 = parseInt(localStorage.getItem("timesClicked7")) || 0;
         let hearts = parseInt(localStorage.getItem("hearts")) || 0;
 
         let damageMultiplier = parseInt(localStorage.getItem("damageMultiplier")) || 1;
         let coinMultiplier = parseFloat(localStorage.getItem("coinMultiplier")) || 1.0;
         let rebirthMultiplier = parseFloat(localStorage.getItem("rebirthMultiplier")) || 0;
+        let rebirthCoins = parseInt(localStorage.getItem("rebirthCoins"), 10) || 0;
         let unlockedA3AnimationPlayed = localStorage.getItem("unlockedA3AnimationPlayed") === "true" || false;
         let unlockedA4AnimationPlayed = localStorage.getItem("unlockedA4AnimationPlayed") === "true" || false;
         let rebirthTextBounds = { x: 0, y: 0, w: 0, h: 0 };
@@ -739,6 +908,8 @@
         const up4 = 'up4.png';
         const up5 = 'up5.png';
         const up5HP = 'up5HP.png';
+        const heavyBallUpgrade = 'HeavyBallUpgrade.webp';
+        const bouncyBallUpgrade = 'BouncyBallUpgrade.webp';
         const birdGif = 'bird.gif';
         const brickBraking = 'brick.mp3';
         // screen sizing
@@ -766,6 +937,7 @@
             for (let i = 0; i < Math.min(timesClicked1, 100); i++) {
                 addNewBall();
             }
+            applyBallSkillUpgrades();
         }
 
         function addNewBall() {
@@ -779,32 +951,64 @@
                 y: canvas.height - 30,
                 dx: speed * Math.cos(radian),
                 dy: -speed * Math.sin(radian),
-                active: true
+                active: true,
+                speedMultiplier: 1,
+                bonusDamage: 0,
+                specialType: null
             });
+            applyBallSkillUpgrades();
+        }
+
+        function applyBallSkillUpgrades() {
+            balls.forEach(ball => {
+                ball.speedMultiplier = 1;
+                ball.bonusDamage = 0;
+                ball.specialType = null;
+            });
+
+            let ballIndex = 0;
+            const blueCount = Math.min(timesClicked6, 50, balls.length);
+            for (; ballIndex < blueCount; ballIndex++) {
+                balls[ballIndex].specialType = "blue";
+                balls[ballIndex].bonusDamage = 4;
+                balls[ballIndex].speedMultiplier = 1 / 1.5;
+            }
+
+            const rainbowCount = Math.min(timesClicked7, 50, balls.length - ballIndex);
+            for (let i = 0; i < rainbowCount; i++, ballIndex++) {
+                balls[ballIndex].specialType = "rainbow";
+                balls[ballIndex].speedMultiplier = 2;
+            }
         }
 
         // ============================
         // UPGRADE SYSTEM
         // ============================
         function saveAllUpgrades() {
-            // Save prices (1�3)
+            // Save prices and purchase counts for all upgrades.
             localStorage.setItem("price1", price1);
             localStorage.setItem("price2", price2);
             localStorage.setItem("price3", price3);
             localStorage.setItem("price4", price4);
             localStorage.setItem("price5", price5);
+            localStorage.setItem("price6", price6);
+            localStorage.setItem("price7", price7);
             localStorage.setItem("startPrice1", startPrice1);
             localStorage.setItem("startPrice2", startPrice2);
             localStorage.setItem("startPrice3", startPrice3);
             localStorage.setItem("startPrice4", startPrice4);
             localStorage.setItem("startPrice5", startPrice5);
+            localStorage.setItem("startPrice6", startPrice6);
+            localStorage.setItem("startPrice7", startPrice7);
 
-            // Save click counters (1�3)
+            // Persist each upgrade's purchase count.
             localStorage.setItem("timesClicked1", timesClicked1);
             localStorage.setItem("timesClicked2", timesClicked2);
             localStorage.setItem("timesClicked3", timesClicked3);
             localStorage.setItem("timesClicked4", timesClicked4);
             localStorage.setItem("timesClicked5", timesClicked5);
+            localStorage.setItem("timesClicked6", timesClicked6);
+            localStorage.setItem("timesClicked7", timesClicked7);
 
             // Save multipliers
             localStorage.setItem("damageMultiplier", damageMultiplier);
@@ -819,11 +1023,57 @@
             $("#p3").text(`Price: ${price3} | ${timesClicked3}/100`);
             $("#p4").text(`Price: ${price4} | ${timesClicked4}/100`);
             $("#p5").text(`Price: ${price5} | ${timesClicked5}/5`);
+            $("#p6").text(`Price: ${price6} | ${timesClicked6}/50`);
+            $("#p7").text(`Price: ${price7} | ${timesClicked7}/50`);
+            const specialBallSlotsFull = timesClicked6 + timesClicked7 >= balls.length;
+            const specialUpgradesUnlocked = timesClicked1 >= 5;
+            $("#A6").attr("title", !specialUpgradesUnlocked ? "Unlocks after 5 Balls in Play purchases" : timesClicked6 >= 50 ? "Maximum 50 purchases" : specialBallSlotsFull ? "Every ball already has a special upgrade" : "Blue heavy ball: 5 base damage and 1.5x slower");
+            $("#A7").attr("title", !specialUpgradesUnlocked ? "Unlocks after 5 Balls in Play purchases" : timesClicked7 >= 50 ? "Maximum 50 purchases" : specialBallSlotsFull ? "Every ball already has a special upgrade" : "Rainbow bouncy ball: 2x speed");
+            updateSpecialUpgradeIcons();
             const t1 = $('#locked-tooltip'); if (t1.length) t1.html(timesClicked1 >= 100 ? `Max upgrade reached • ${timesClicked1}/100` : `Balls in play<br>Price: ${price1}<br>Purchased: ${timesClicked1}/100`);
             const t2 = $('#A2-tooltip'); if (t2.length) t2.html(timesClicked2 >= 100 ? `Max upgrade reached • ${timesClicked2}/100` : `Damage +1 per purchase<br>Price: ${price2}<br>Purchased: ${timesClicked2}/100<br>Requires Level 4`);
             const t3 = $('#A3-tooltip'); if (t3.length) t3.html(timesClicked3 >= 100 ? `Max upgrade reached • ${timesClicked3}/100` : `Coin multiplier +0.1 per purchase<br>Price: ${price3}<br>Purchased: ${timesClicked3}/100<br>Requires Level 5`);
             const t4 = $('#A4-tooltip'); if (t4.length) t4.html(timesClicked4 >= 100 ? `Max upgrade reached • ${timesClicked4}/100` : `Double coin chance +0.2% per purchase<br>Price: ${price4}<br>Purchased: ${timesClicked4}/100<br>Requires previous upgrade 5+ times`);
             const t5 = $('#A5-tooltip'); if (t5.length) t5.html(timesClicked5 >= 5 ? `Max upgrade reached • ${timesClicked5}/5` : `Bonus heart +1 per purchase<br>Price: ${price5}<br>Purchased: ${timesClicked5}/5<br>Requires previous upgrade 5+ times`);
+            const specialBallCount = timesClicked6 + timesClicked7;
+            const t6 = $('#A6-tooltip'); if (t6.length) t6.html(`Blue ball deals 5 base damage and moves 1.5x slower<br>Price: ${price6}<br>Purchased: ${timesClicked6}/50<br>Special balls: ${specialBallCount}/${balls.length}<br>Unlocks after 5 Balls in Play purchases`);
+            const t7 = $('#A7-tooltip'); if (t7.length) t7.html(`Rainbow ball moves 2x faster<br>Price: ${price7}<br>Purchased: ${timesClicked7}/50<br>Special balls: ${specialBallCount}/${balls.length}<br>Unlocks after 5 Balls in Play purchases`);
+        }
+
+        function updateSpecialUpgradeIcons() {
+            const upgrades = [
+                { id: "#A6Icon", button: "#A6", key: "A6_unlockPlayed", count: timesClicked6, image: heavyBallUpgrade, alt: "Heavy blue ball upgrade" },
+                { id: "#A7Icon", button: "#A7", key: "A7_unlockPlayed", count: timesClicked7, image: bouncyBallUpgrade, alt: "Rainbow bouncy ball upgrade" }
+            ];
+            const unlocked = timesClicked1 >= 5;
+            upgrades.forEach(upgrade => {
+                const $icon = $(upgrade.id);
+                if (!unlocked) {
+                    $icon.attr({ src: lockFixed, alt: "Locked" }).removeData("unlockAnimationPlaying");
+                    $(upgrade.button).prop("disabled", false);
+                    localStorage.removeItem(upgrade.key);
+                    return;
+                }
+                if (upgrade.count >= 50) {
+                    $icon.attr({ src: max, alt: "Maximum purchases reached" }).removeData("unlockAnimationPlaying");
+                    $(upgrade.button).prop("disabled", true);
+                    return;
+                }
+                $(upgrade.button).prop("disabled", false);
+                if (localStorage.getItem(upgrade.key) === "true") {
+                    $icon.attr({ src: upgrade.image, alt: upgrade.alt });
+                    return;
+                }
+                if ($icon.data("unlockAnimationPlaying")) return;
+                $icon.attr({ src: lockUnlock, alt: "Upgrade unlocked" }).data("unlockAnimationPlaying", true);
+                setTimeout(() => {
+                    if (timesClicked1 >= 5) {
+                        $icon.attr({ src: upgrade.image, alt: upgrade.alt });
+                        localStorage.setItem(upgrade.key, "true");
+                    }
+                    $icon.removeData("unlockAnimationPlaying");
+                }, 1500);
+            });
         }
 
         function computePrice(base, lvl, purchases, kL, kT) {
@@ -832,15 +1082,19 @@
         }
         function computeAllPrices() {
             price1 = computePrice(startPrice1, level, timesClicked1, 0.04, 0.06);
-            price2 = computePrice(startPrice2, level, timesClicked2, 0.05, 0.07);
-            price3 = computePrice(startPrice3, level, timesClicked3, 0.06, 0.08);
-            price4 = computePrice(startPrice4, level, timesClicked4, 0.05, 0.07);
-            price5 = computePrice(startPrice5, level, timesClicked5, 0.03, 0.70);
+            price2 = computePrice(startPrice2 * 1.25, level, timesClicked2, 0.05, 0.07);
+            price3 = computePrice(startPrice3 * 1.2, level, timesClicked3, 0.06, 0.08);
+            price4 = computePrice(startPrice4 * 1.2, level, timesClicked4, 0.05, 0.07);
+            price5 = computePrice(startPrice5 * 1.25, level, timesClicked5, 0.03, 0.4);
+            price6 = computePrice(startPrice6, level, timesClicked6, 0.05, 0.18);
+            price7 = computePrice(startPrice7, level, timesClicked7, 0.05, 0.18);
             localStorage.setItem("price1", price1);
             localStorage.setItem("price2", price2);
             localStorage.setItem("price3", price3);
             localStorage.setItem("price4", price4);
             localStorage.setItem("price5", price5);
+            localStorage.setItem("price6", price6);
+            localStorage.setItem("price7", price7);
         }
         function redrawHUD() {
             ctx.clearRect(0, 0, canvas.width, 30);
@@ -851,6 +1105,63 @@
 
         function updateMarketCoins() {
             $("#marketCoins").text(`Coins: ${coins}`);
+        }
+
+        function checkUnlocks() {
+            if (level >= 4 && !unlockedAnimationPlayed) {
+                unlockedAnimationPlayed = true;
+                localStorage.setItem("unlockedAnimationPlayed", "true");
+            }
+            if (level >= 5 && !unlockedA3AnimationPlayed) {
+                unlockedA3AnimationPlayed = true;
+                localStorage.setItem("unlockedA3AnimationPlayed", "true");
+            }
+            if (timesClicked3 >= 5 && !unlockedA4AnimationPlayed) {
+                unlockedA4AnimationPlayed = true;
+                localStorage.setItem("unlockedA4AnimationPlayed", "true");
+            }
+            if (timesClicked1 >= 5 && !localStorage.getItem('A5_unlockPlayed')) {
+                $("#A5").attr('src', lockUnlock);
+                setTimeout(() => {
+                    $("#A5").attr('src', up5);
+                    localStorage.setItem('A5_unlockPlayed', 'true');
+                }, 1500);
+            }
+            if (timesClicked1 >= 100) { $("#locked").attr('src', max).css('pointer-events', 'none'); }
+            if (timesClicked2 >= 100) { $("#A2").attr('src', max).css('pointer-events', 'none'); }
+            if (timesClicked3 >= 100) { $("#A3").attr('src', max).css('pointer-events', 'none'); }
+            if (timesClicked4 >= 100) { $("#A4").attr('src', max).css('pointer-events', 'none'); }
+            if (timesClicked5 >= 5) { $("#A5").attr('src', max).css('pointer-events', 'none'); }
+        }
+
+        window.addEventListener("storage", function (event) {
+            if (event.key !== "coins" && event.key !== null) return;
+            coins = parseInt(event.newValue, 10) || 0;
+            redrawHUD();
+            updateMarketCoins();
+        });
+
+        function recordLevelEarnings(completedLevel, earnedCoins) {
+            if (localStorage.getItem("levelStatsConsent") !== "accepted") return;
+            fetch("Stat.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ level: completedLevel, coinsEarned: earnedCoins })
+            })
+                .then(response => {
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    if (!(response.headers.get("content-type") || "").includes("application/json")) {
+                        throw new Error("Stat.php did not return JSON; verify PHP is enabled.");
+                    }
+                    return response.json();
+                })
+                .then(result => {
+                    if (!result.success) throw new Error(result.error || "The stats service rejected this record");
+                })
+                .catch(error => {
+                    console.error("Could not record anonymous level earnings:", error);
+                    showPopout("Could not send level stats. Check that Stat.php is available.");
+                });
         }
 
         function renderHeartsUI(fade) {
@@ -1035,7 +1346,7 @@
             if (!unlockedA4AnimationPlayed) {
                 $("#A4").attr('src', lockLocked);
                 setTimeout(() => { $("#A4").attr('src', lockFixed); }, 1200);
-                showPopout("This upgrade is locked!");
+                showPopout("Buy the Coin Multiplier upgrade 5 times to unlock this upgrade");
                 return;
             }
             // If just unlocked and animation not played yet, play unlock animation on click once
@@ -1085,6 +1396,8 @@
             $("#p3").text(`Price: ${price3} | ${timesClicked3}/100`);
             $("#p4").text(`Price: ${price4} | ${timesClicked4}/100`);
             $("#p5").text(`Price: ${price5} | ${timesClicked5}/5`);
+            $("#p6").text(`Price: ${price6} | ${timesClicked6}/50`);
+            $("#p7").text(`Price: ${price7} | ${timesClicked7}/50`);
 
             // Apply max upgrades if achieved
             if (unlockedMaxUpgrade1) {
@@ -1128,7 +1441,20 @@
 
             ctx.beginPath();
             ctx.arc(ball.x, ball.y, ballRadius, 0, Math.PI * 2);
-            ctx.fillStyle = "#0095DD";
+            if (ball.specialType === "rainbow") {
+                const rainbow = ctx.createLinearGradient(ball.x - ballRadius, ball.y - ballRadius, ball.x + ballRadius, ball.y + ballRadius);
+                rainbow.addColorStop(0, "#ff3030");
+                rainbow.addColorStop(0.2, "#ffb52e");
+                rainbow.addColorStop(0.4, "#fff52e");
+                rainbow.addColorStop(0.6, "#31d66b");
+                rainbow.addColorStop(0.8, "#328bff");
+                rainbow.addColorStop(1, "#b34cff");
+                ctx.fillStyle = rainbow;
+            } else if (ball.specialType === "blue") {
+                ctx.fillStyle = "#168cff";
+            } else {
+                ctx.fillStyle = "#0095DD";
+            }
             ctx.fill();
             ctx.closePath();
         }
@@ -1213,11 +1539,17 @@
         function drawLevel() {
             ctx.font = "16px Arial";
             ctx.fillStyle = "#0095DD";
-            ctx.fillText(`Level: ${level}`, 320, 20);
+            ctx.fillText(`Level: ${level}`, 280, 20);
             const rebirths = parseInt(localStorage.getItem("rebirths")) || 0;
-            const text = `RB: ${rebirths}`;
+            const compactRebirthCoins = rebirthCoins >= 1e12 ? `${Math.floor(rebirthCoins / 1e12)}T`
+                : rebirthCoins >= 1e9 ? `${Math.floor(rebirthCoins / 1e9)}B`
+                : rebirthCoins >= 1e6 ? `${Math.floor(rebirthCoins / 1e6)}M`
+                : rebirthCoins >= 1000 ? `${Math.floor(rebirthCoins / 1000)}k`
+                : rebirthCoins.toString();
+            ctx.font = "12px Arial";
+            const text = `RB: ${rebirths} RC: ${compactRebirthCoins}`;
             const metrics = ctx.measureText(text);
-            const x = 400;
+            const x = 365;
             const y = 20;
             ctx.fillText(text, x, y);
             rebirthTextBounds = { x, y: y - 14, w: metrics.width, h: 18 };
@@ -1244,24 +1576,27 @@
                             if (ball.x > brick.x && ball.x < brick.x + brickWidth &&
                                 ball.y > brick.y && ball.y < brick.y + brickHeight) {
 
-                                // Apply damage
-                                brick.hp -= damageMultiplier;
-                                if (brick.hp < 0) brick.hp = 0;
+                                // Special ball damage adds to the global damage upgrades.
+                                const hitDamage = damageMultiplier + (ball.bonusDamage || 0);
+                                brick.hp = Math.max(0, brick.hp - hitDamage);
 
                                 // Award coins and score with coin multiplier (rounded)
-                                const base = damageMultiplier;
-                                const earned = Math.round(base * coinMultiplier * (1 + rebirthMultiplier));
+                                const earned = Math.round(hitDamage * coinMultiplier * (1 + rebirthMultiplier));
                                 coins += earned;
                                 score += earned;
+                                let earnedThisHit = earned;
                                 const dblChance = timesClicked4 * 0.002;
                                 if (dblChance > 0 && Math.random() < dblChance) {
                                     coins += earned;
                                     score += earned;
+                                    earnedThisHit += earned;
                                 }
+                                coinsEarnedThisLevel += earnedThisHit;
 
                                 // Save coins
                                 localStorage.setItem("coins", coins);
                                 localStorage.setItem("score", score);
+                                localStorage.setItem("coinsEarnedThisLevel", coinsEarnedThisLevel);
                                 localStorage.setItem("coinMultiplier", coinMultiplier);
                                 updateMarketCoins();
 
@@ -1286,17 +1621,20 @@
                 if (!ball.active) return;
 
                 activeBalls++;
+                const speedMultiplier = ball.speedMultiplier || 1;
+                const stepX = ball.dx * speedMultiplier;
+                const stepY = ball.dy * speedMultiplier;
 
                 // Wall collisions
-                if (ball.x + ball.dx > canvas.width - ballRadius || ball.x + ball.dx < ballRadius) {
+                if (ball.x + stepX > canvas.width - ballRadius || ball.x + stepX < ballRadius) {
                     ball.dx = -ball.dx;
                 }
-                if (ball.y + ball.dy < ballRadius) {
+                if (ball.y + stepY < ballRadius) {
                     ball.dy = -ball.dy;
                 }
 
                 // Paddle collision
-                if (ball.y + ball.dy > canvas.height - paddleHeight - ballRadius) {
+                if (ball.y + stepY > canvas.height - paddleHeight - ballRadius) {
                     if (ball.x > paddleX && ball.x < paddleX + paddleWidth) {
                         ball.dy = -Math.abs(ball.dy);
                         const hitPos = (ball.x - paddleX) / paddleWidth;
@@ -1305,7 +1643,7 @@
                 }
 
                 // Bottom collision - ball lost
-                if (ball.y + ball.dy > canvas.height - ballRadius) {
+                if (ball.y + stepY > canvas.height - ballRadius) {
                     if (ball.y > canvas.height - paddleHeight) {
                         ball.active = false;
                     }
@@ -1365,6 +1703,7 @@
             clearInterval(interval);
             gameOn = false;
 
+            recordLevelEarnings(level, coinsEarnedThisLevel);
             const newLevel = level + 1;
             localStorage.setItem("level", newLevel);
 
@@ -1403,8 +1742,9 @@
             // Update ball positions
             balls.forEach(ball => {
                 if (ball.active) {
-                    ball.x += ball.dx;
-                    ball.y += ball.dy;
+                    const speedMultiplier = ball.speedMultiplier || 1;
+                    ball.x += ball.dx * speedMultiplier;
+                    ball.y += ball.dy * speedMultiplier;
                 }
             });
 
@@ -1484,9 +1824,13 @@
         function nextLevel(newLevel) {
             level = newLevel;
             gameWon = false;
+            coinsEarnedThisLevel = 0;
+            localStorage.setItem("coinsEarnedThisLevel", coinsEarnedThisLevel);
 
             initializeBalls();
             initializeBricks();
+            computeAllPrices();
+            updateUpgradeUI();
             paddleX = (canvas.width - paddleWidth) / 2;
             hearts = 1 + Math.min(timesClicked5, 5);
             localStorage.setItem("hearts", hearts);
@@ -1559,7 +1903,7 @@
                     const reb = parseInt(localStorage.getItem("rebirths")) || 0;
                     const mult = parseFloat(localStorage.getItem("rebirthMultiplier")) || 0;
                     const $tip = $('<div class="upgrade-tooltip" id="rebirth-tooltip"></div>')
-                        .html(`Rebirths: ${reb}<br>Rebirth multiplier: +${mult.toFixed(1)}x coins`);
+                        .html(`Rebirths: ${reb}<br>Rebirth coins: ${rebirthCoins}<br>Rebirth multiplier: +${mult.toFixed(1)}x coins`);
                     $('body').append($tip);
                     const tipW = $tip.outerWidth();
                     const tipH = $tip.outerHeight();
@@ -1618,7 +1962,7 @@
             if (!(timesClicked1 >= 5)) {
                 $("#A5").attr('src', lockLocked);
                 setTimeout(() => { $("#A5").attr('src', lockFixed); }, 1200);
-                showPopout("This upgrade is locked!");
+                showPopout("Buy Balls in Play 5 times to unlock this upgrade");
                 return;
             }
             if (!localStorage.getItem('A5_unlockPlayed')) {
@@ -1649,6 +1993,50 @@
             redrawHUD();
             updateMarketCoins();
         });
+
+        function purchaseBallSkill(upgradeNumber) {
+            if (gameOn) { showPopout("Pause the game to purchase upgrades"); return; }
+            if (timesClicked1 < 5) {
+                const iconId = upgradeNumber === 6 ? "#A6Icon" : "#A7Icon";
+                $(iconId).attr({ src: lockLocked, alt: "Locked" });
+                setTimeout(() => {
+                    if (timesClicked1 < 5) $(iconId).attr({ src: lockFixed, alt: "Locked" });
+                }, 1200);
+                showPopout("Unlocks after 5 Balls in Play purchases");
+                return;
+            }
+            const purchaseCount = upgradeNumber === 6 ? timesClicked6 : timesClicked7;
+            if (purchaseCount >= 50) {
+                showPopout("Maximum 50 purchases reached for this upgrade");
+                return;
+            }
+            if (timesClicked6 + timesClicked7 >= balls.length) {
+                showPopout("You need another ball before buying this upgrade");
+                return;
+            }
+
+            const price = upgradeNumber === 6 ? price6 : price7;
+            if (coins < price) {
+                showPopout("Not enough coins");
+                return;
+            }
+
+            coins -= price;
+            if (upgradeNumber === 6) timesClicked6++;
+            else timesClicked7++;
+
+            computeAllPrices();
+            applyBallSkillUpgrades();
+            localStorage.setItem("coins", coins);
+            saveAllUpgrades();
+            updateUpgradeUI();
+            redrawHUD();
+            updateMarketCoins();
+        }
+
+        $("#A6").on("click", function () { purchaseBallSkill(6); });
+        $("#A7").on("click", function () { purchaseBallSkill(7); });
+
         // ============================
         // UI CONTROLS
         // ============================
@@ -1667,13 +2055,27 @@
                 }, 5000);
             };
 
+            if (!localStorage.getItem("levelStatsConsent")) {
+                $("#statsConsentBanner").css("display", "block");
+            }
+            $("#statsConsentAccept").on("click", function () {
+                localStorage.setItem("levelStatsConsent", "accepted");
+                $("#statsConsentBanner").hide();
+            });
+            $("#statsConsentDecline").on("click", function () {
+                localStorage.setItem("levelStatsConsent", "declined");
+                $("#statsConsentBanner").hide();
+            });
+
             // Hide store price/count; show only on hover
-            $('#p1,#p2,#p3,#p4,#p5').hide();
+            $('#p1,#p2,#p3,#p4,#p5,#p6,#p7').hide();
 
             // Initialize game state
             initializeBricks();
             initializeBalls();
             setupUpgrades();
+            computeAllPrices();
+            updateUpgradeUI();
             hearts = 1 + Math.min(timesClicked5, 5);
             localStorage.setItem("hearts", hearts);
             renderHeartsUI(true);
@@ -1770,6 +2172,8 @@
             bindUpgradeTooltip('A3', () => timesClicked3 >= 100 ? `Max upgrade reached • ${timesClicked3}/100` : `Coin multiplier +0.1 per purchase<br>Price: ${price3}<br>Purchased: ${timesClicked3}/100<br>Requires Level 5`);
             bindUpgradeTooltip('A4', () => timesClicked4 >= 100 ? `Max upgrade reached • ${timesClicked4}/100` : `Double coin chance +0.2% per purchase<br>Price: ${price4}<br>Purchased: ${timesClicked4}/100<br>Requires previous upgrade 5+ times`);
             bindUpgradeTooltip('A5', () => timesClicked5 >= 5 ? `Max upgrade reached • ${timesClicked5}/5` : `Bonus heart +1 per purchase<br>Price: ${price5}<br>Purchased: ${timesClicked5}/5<br>Requires previous upgrade 5+ times`);
+            bindUpgradeTooltip('A6', () => `Blue ball deals 5 base damage and moves 1.5x slower<br>Price: ${price6}<br>Purchased: ${timesClicked6}/50<br>Special balls: ${timesClicked6 + timesClicked7}/${balls.length}<br>Unlocks after 5 Balls in Play purchases`);
+            bindUpgradeTooltip('A7', () => `Rainbow ball moves 2x faster<br>Price: ${price7}<br>Purchased: ${timesClicked7}/50<br>Special balls: ${timesClicked6 + timesClicked7}/${balls.length}<br>Unlocks after 5 Balls in Play purchases`);
             bindUpgradeTooltip('b4', () => {
                 const beyond = Math.max(0, level - 10);
                 const multGain = Math.min(2.0, beyond * 0.05).toFixed(1);
@@ -1778,38 +2182,6 @@
                 return `Current rebirth multiplier: +${currentMult}x<br>On rebirth now: +${multGain}x coins<br>-${costReduction} starting cost per upgrade (min 15/25/28/20)<br>All upgrades reset and relocked`;
             });
 
-            // Check unlock thresholds
-            function checkUnlocks() {
-                // Unlock A2 at level 4
-                if (level >= 4 && !unlockedAnimationPlayed) {
-                    unlockedAnimationPlayed = true;
-                    localStorage.setItem("unlockedAnimationPlayed", "true");
-                }
-                // Unlock A3 at level 5
-                if (level >= 5 && !unlockedA3AnimationPlayed) {
-                    unlockedA3AnimationPlayed = true;
-                    localStorage.setItem("unlockedA3AnimationPlayed", "true");
-                }
-                // Unlock A4 after 5 purchases of A3
-                if (timesClicked3 >= 5 && !unlockedA4AnimationPlayed) {
-                    unlockedA4AnimationPlayed = true;
-                    localStorage.setItem("unlockedA4AnimationPlayed", "true");
-                }
-                // Unlock A5 after 5 purchases of A1
-                if (timesClicked1 >= 5 && !localStorage.getItem('A5_unlockPlayed')) {
-                    $("#A5").attr('src', lockUnlock);
-                    setTimeout(() => {
-                        $("#A5").attr('src', up5);
-                        localStorage.setItem('A5_unlockPlayed', 'true');
-                    }, 1500);
-                }
-                // Respect maxed states
-                if (timesClicked1 >= 100) { $("#locked").attr('src', max).css('pointer-events', 'none'); }
-                if (timesClicked2 >= 100) { $("#A2").attr('src', max).css('pointer-events', 'none'); }
-                if (timesClicked3 >= 100) { $("#A3").attr('src', max).css('pointer-events', 'none'); }
-                if (timesClicked4 >= 100) { $("#A4").attr('src', max).css('pointer-events', 'none'); }
-                if (timesClicked5 >= 5) { $("#A5").attr('src', max).css('pointer-events', 'none'); }
-            }
             // Run once on load
             checkUnlocks();
             if (level >= 3) {
@@ -1836,9 +2208,12 @@
                 const multiplierGain = Math.min(2.0, beyond * 0.05).toFixed(1);
                 const costReduction = Math.floor(beyond * 0.5);
                 const currentMult = (parseFloat(localStorage.getItem("rebirthMultiplier")) || 0).toFixed(1);
+                const rebirthCoinGain = Math.floor(Math.max(0, score) / 500);
                 $("#rebirthDetails").html(
                     `Current rebirth multiplier: +${currentMult}x coins<br>` +
                     `On rebirth now you will get:<br>` +
+                    `• +${rebirthCoinGain} rebirth coins (${score} score / 500)<br>` +
+                    `• Rebirth coin balance after: ${rebirthCoins + rebirthCoinGain}<br>` +
                     `• +${multiplierGain}x coins multiplier<br>` +
                     `• -${costReduction} starting cost per upgrade (min 15/25/28/20)<br>` +
                     `• All upgrades reset and relocked (lockFixed.png)`
@@ -1853,22 +2228,31 @@
             $("#confirmRebirth").on("click", function () {
                 const beyond = Math.max(0, level - 10);
                 const gain = Math.min(2.0, beyond * 0.05);
+                const rebirthCoinGain = Math.floor(Math.max(0, score) / 500);
                 let rebirthsNow = parseInt(localStorage.getItem("rebirths")) || 0;
                 rebirthsNow++;
                 localStorage.setItem("rebirths", rebirthsNow);
+                rebirthCoins += rebirthCoinGain;
+                localStorage.setItem("rebirthCoins", rebirthCoins);
                 coins = 0;
                 level = 1;
                 score = 0;
+                coinsEarnedThisLevel = 0;
                 localStorage.setItem("coins", coins);
                 localStorage.setItem("level", level);
                 localStorage.setItem("score", score);
+                localStorage.setItem("coinsEarnedThisLevel", coinsEarnedThisLevel);
                 timesClicked1 = 0; timesClicked2 = 0; timesClicked3 = 0; timesClicked4 = 0;
+                timesClicked5 = 0;
+                timesClicked6 = 0; timesClicked7 = 0;
+                hearts = 1;
                 const costReduction = Math.floor(beyond * 0.5);
                 const reduced1 = Math.max(20 - costReduction, 15);
                 const reduced2 = Math.max(30 - costReduction, 25);
                 const reduced3 = Math.max(35 - costReduction, 28);
                 const reduced4 = Math.max(25 - costReduction, 20);
                 price1 = reduced1; price2 = reduced2; price3 = reduced3; price4 = reduced4;
+                price5 = startPrice5;
                 startPrice1 = reduced1; startPrice2 = reduced2; startPrice3 = reduced3; startPrice4 = reduced4;
                 localStorage.setItem("startPrice1", startPrice1);
                 localStorage.setItem("startPrice2", startPrice2);
@@ -1879,15 +2263,27 @@
                 localStorage.setItem("timesClicked2", timesClicked2);
                 localStorage.setItem("timesClicked3", timesClicked3);
                 localStorage.setItem("timesClicked4", timesClicked4);
+                localStorage.setItem("timesClicked5", timesClicked5);
+                localStorage.setItem("timesClicked6", timesClicked6);
+                localStorage.setItem("timesClicked7", timesClicked7);
                 localStorage.setItem("price1", price1);
                 localStorage.setItem("price2", price2);
                 localStorage.setItem("price3", price3);
                 localStorage.setItem("price4", price4);
+                localStorage.setItem("price5", price5);
+                price6 = startPrice6;
+                price7 = startPrice7;
+                localStorage.setItem("price6", price6);
+                localStorage.setItem("price7", price7);
                 localStorage.setItem("damageMultiplier", damageMultiplier);
                 localStorage.setItem("coinMultiplier", coinMultiplier);
+                localStorage.setItem("hearts", hearts);
                 localStorage.removeItem('A2_unlockPlayed');
                 localStorage.removeItem('A3_unlockPlayed');
                 localStorage.removeItem('A4_unlockPlayed');
+                localStorage.removeItem('A5_unlockPlayed');
+                localStorage.removeItem('A6_unlockPlayed');
+                localStorage.removeItem('A7_unlockPlayed');
                 upgradesUnlockedAlerted = false;
                 unlockedAnimationPlayed = false;
                 unlockedA3AnimationPlayed = false;
@@ -1899,6 +2295,7 @@
                 localStorage.setItem("upgradesUnlockedAlerted", "false");
                 localStorage.setItem("unlockedAnimationPlayed", "false");
                 localStorage.setItem("unlockedA3AnimationPlayed", "false");
+                localStorage.setItem("unlockedA4AnimationPlayed", "false");
                 localStorage.setItem("unlockedMaxUpgrade1", "false");
                 localStorage.setItem("unlockedMaxUpgrade2", "false");
                 localStorage.setItem("rebirthUnlockedAlerted", "false");
@@ -1906,7 +2303,7 @@
                 rebirthMultiplier = Math.round((rebirthMultiplier + gain) * 10) / 10;
                 localStorage.setItem("rebirthMultiplier", rebirthMultiplier);
                 $("#modalOverlay").css('display', 'none');
-                showPopout(`Rebirth complete! +${gain.toFixed(1)}x coins, -${costReduction} starting cost per upgrade`);
+                showPopout(`Rebirth complete! +${rebirthCoinGain} rebirth coins, +${gain.toFixed(1)}x coins`);
                 updateMarketCoins();
                 $("#A2").attr('src', lockFixed);
                 $("#A3").attr('src', lockFixed);
@@ -1918,11 +2315,42 @@
         });
         $("#adminBtn").on("click", function () {
             $("#adminOverlay").css('display', 'flex');
+            $("#adminStatOutput").text('');
             $("#adminCodeInput").val('').focus();
         });
+        function loadAdminStats() {
+            const $output = $("#adminStatOutput").text("Loading shared level averages...");
+            fetch("Stat.php", { cache: "no-store" })
+                .then(response => {
+                    const contentType = (response.headers.get("content-type") || "").toLowerCase();
+                    if (!contentType.includes("application/json")) {
+                        throw new Error(response.ok ? "Stat.php did not return JSON; verify PHP is enabled." : `HTTP ${response.status}`);
+                    }
+                    return response.json().then(result => {
+                        if (!response.ok) throw new Error(result.error || `HTTP ${response.status}`);
+                        return result;
+                    });
+                })
+                .then(result => {
+                    if (!result.success || !Array.isArray(result.levels)) {
+                        throw new Error(result.error || "Invalid stats response");
+                    }
+                    const report = result.levels.length
+                        ? result.levels.map(stat => `Level ${stat.level}: ${Number(stat.averageCoins).toFixed(2)} average coins (${stat.completions} completions)`).join('\n')
+                        : "No opted-in level completions have been recorded yet.";
+                    $output.text(report);
+                })
+                .catch(error => {
+                    console.error("Could not load shared level averages:", error);
+                    $output.text(`Could not load shared stats: ${error.message}`);
+                });
+        }
         function adminGrant() {
             const code = $("#adminCodeInput").val().trim();
-            if (code === "DM16") {
+            if (code === "DMstat") {
+                loadAdminStats();
+                return;
+            } else if (code === "DM16") {
                 coins = 999999999999999;
                 localStorage.setItem("coins", coins);
                 redrawHUD();
@@ -1938,6 +2366,8 @@
                 for (let i = 0; i < addCount; i++) addNewBall();
                 damageMultiplier += 10;
                 localStorage.setItem("damageMultiplier", damageMultiplier);
+                updateUpgradeUI();
+                redrawHUD();
                 $("#adminOverlay").css('display', 'none');
                 showPopout("Admin: +10 balls and +10 damage");
             } else if (code === "DMlevel") {
@@ -2005,23 +2435,39 @@
                 requestAnimationFrame(adjustSkillLinks);
             }
             window.addEventListener('resize', resizeGame);
+            let skillTreeZoom = 1;
+            function setSkillTreeZoom(nextZoom) {
+                skillTreeZoom = Math.max(0.6, Math.min(1.8, Math.round(nextZoom * 10) / 10));
+                document.getElementById('skillTreeCanvas').style.transform = `scale(${skillTreeZoom})`;
+                document.getElementById('skillTreeZoomLevel').textContent = `${Math.round(skillTreeZoom * 100)}%`;
+                requestAnimationFrame(adjustSkillLinks);
+            }
+
+            $('#skillTreeZoomIn').on('click', function () { setSkillTreeZoom(skillTreeZoom + 0.1); });
+            $('#skillTreeZoomOut').on('click', function () { setSkillTreeZoom(skillTreeZoom - 0.1); });
+            $('#skillTreeZoomReset').on('click', function () { setSkillTreeZoom(1); });
+            document.getElementById('skillTreeViewport').addEventListener('wheel', function (event) {
+                event.preventDefault();
+                setSkillTreeZoom(skillTreeZoom + (event.deltaY < 0 ? 0.1 : -0.1));
+            }, { passive: false });
+
             function adjustSkillLinks() {
                 const market = document.getElementById('market');
-                if (!market) return;
-                const rm = market.getBoundingClientRect();
+                const tree = document.getElementById('skillTreeCanvas');
+                if (!market || !tree) return;
+                const rt = tree.getBoundingClientRect();
 
                 function linkBetween(fromId, toId, linkId) {
                     const from = document.getElementById(fromId);
                     const to = document.getElementById(toId);
                     const link = document.getElementById(linkId);
                     if (!from || !to || !link) return;
-                    // Positions relative to market top-left
                     const rf = from.getBoundingClientRect();
-                    const rt = to.getBoundingClientRect();
-                    const xf = (rf.left + rf.right) / 2 - rm.left;
-                    const yf = (rf.top + rf.bottom) / 2 - rm.top;
-                    const xt = (rt.left + rt.right) / 2 - rm.left;
-                    const yt = (rt.top + rt.bottom) / 2 - rm.top;
+                    const rto = to.getBoundingClientRect();
+                    const xf = ((rf.left + rf.right) / 2 - rt.left) / skillTreeZoom;
+                    const yf = ((rf.top + rf.bottom) / 2 - rt.top) / skillTreeZoom;
+                    const xt = ((rto.left + rto.right) / 2 - rt.left) / skillTreeZoom;
+                    const yt = ((rto.top + rto.bottom) / 2 - rt.top) / skillTreeZoom;
                     const dx = xt - xf;
                     const dy = yt - yf;
                     const angle = Math.atan2(dy, dx) * 180 / Math.PI;
@@ -2040,6 +2486,8 @@
                 // A2 left 35% top 40% (already in CSS), A3 right 65% top 40%, A4 right 65% top 62%, A5 center 50% top 62%
                 linkBetween('locked', 'A2', 'linkA1A2');
                 linkBetween('locked', 'A3', 'linkA1A3');
+                linkBetween('locked', 'A6', 'linkA1A6');
+                linkBetween('locked', 'A7', 'linkA1A7');
                 linkBetween('A3', 'A4', 'linkA3A4');
                 linkBetween('A5', 'locked', 'linkA1A5');
             }
